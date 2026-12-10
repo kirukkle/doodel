@@ -123,23 +123,22 @@
   function renderBlanks() {
     const box = $("blanks");
     box.innerHTML = "";
-    const letters = [...puzzle.answer];
-    letters.forEach((ch) => {
-      if (ch === " ") {
-        const gap = document.createElement("span");
-        gap.className = "gap";
-        box.appendChild(gap);
-        return;
-      }
-      const cell = document.createElement("span");
-      cell.className = "cell";
-      if (finished()) {
-        cell.textContent = ch;
-        cell.classList.add(game.status === "won" ? "won" : "lost");
-      }
-      box.appendChild(cell);
+    // One non-breaking group per word, so a line can only wrap between words.
+    puzzle.answer.split(/\s+/).filter(Boolean).forEach((w) => {
+      const word = document.createElement("span");
+      word.className = "word";
+      [...w].forEach((ch) => {
+        const cell = document.createElement("span");
+        cell.className = "cell";
+        if (finished()) {
+          cell.textContent = ch;
+          cell.classList.add(game.status === "won" ? "won" : "lost");
+        }
+        word.appendChild(cell);
+      });
+      box.appendChild(word);
     });
-    const count = letters.filter((c) => c !== " ").length;
+    const count = [...puzzle.answer].filter((c) => c !== " ").length;
     box.setAttribute("aria-label", `Answer has ${count} letters`);
   }
 
