@@ -250,7 +250,7 @@
     const squares = game.guesses.map((g) => (g.ok ? "🟩" : "🟥")).join("");
     const score = game.status === "won" ? game.guesses.length : "X";
     const url = /^https?:/.test(location.protocol) ? `\n${location.origin}${location.pathname}` : "";
-    return `Sketchle #${dayNumber} ${score}/${MAX_GUESSES}\n${squares}${url}`;
+    return `Doodel #${dayNumber} ${score}/${MAX_GUESSES}\n${squares}${url}`;
   }
 
   async function copy(text) {
