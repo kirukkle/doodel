@@ -78,6 +78,15 @@
     <div class="attempts" id="attempts" aria-label="Attempts left"></div>
     <div class="blanks" id="blanks" aria-label="Answer length"></div>
 
+    <button class="hint-btn" id="hint-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3.2a6 6 0 0 0-3.7 10.7c.6.5 1 1.2 1 2v.2h5.4v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.2z"/>
+        <path d="M9.8 19.2h4.4M10.6 21.4h2.8"/>
+      </svg>
+      <span>Hint</span>
+      <span class="hint-count" id="hint-count" aria-hidden="true">2</span>
+    </button>
+
     <form class="guess-form" id="guess-form" autocomplete="off">
       <input id="guess-input" type="text" maxlength="30" placeholder="What is it?"
              aria-label="Your guess" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -95,6 +104,18 @@
         <button class="btn ghost" id="result-stats-btn">Stats</button>
       </div>
       <p class="next">Next drawing in <strong id="countdown">--:--:--</strong></p>
+
+      <!-- Only shown after a win (toggled in game.js) -->
+      <div class="support" id="support" hidden>
+        <p>Enjoying Doodel? Consider supporting.</p>
+        <a class="support-link" href="https://justathanks.com/karadi" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 20.2C6.2 16.1 3 13 3 9.3 3 6.8 4.9 5 7.2 5c1.9 0 3.9 1 4.8 3 .9-2 2.9-3 4.8-3C19.1 5 21 6.8 21 9.3c0 3.7-3.2 6.8-9 10.9z"/>
+          </svg>
+          <span>Support</span>
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+      </div>
     </section>
   </main>
 
@@ -117,10 +138,11 @@
   <dialog id="help-dialog" aria-labelledby="help-title">
     <form method="dialog">
       <h2 id="help-title">How to play</h2>
-      <p class="help-lead">Try to guess what is being drawn from the vague and poor attempts to draw it.</p>
+      <p class="help-lead">Someone drew a mystery thing from memory. It's not good. Can you tell what it is?</p>
       <ol class="help-steps">
-        <li>Look at the drawing. The blanks show how many letters the answer has.</li>
+        <li>Look at the scribble. The blanks show how many letters the answer has.</li>
         <li>Type your guess. You get <strong>5 tries</strong>.</li>
+        <li>Stuck? Tap <strong>Hint</strong> to reveal one letter. You get 2 a day, and they don't use up a try.</li>
         <li>Every wrong guess makes the drawing a little <strong>better</strong>.</li>
         <li>Guess right to win. Miss five times and the full drawing and the answer are revealed.</li>
       </ol>

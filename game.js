@@ -6,6 +6,7 @@
   const STORE_KEY = "sketchle:v1";
   const THEME_KEY = "doodel:theme";      // "light" | "dark" (absent = follow the system)
   const HELP_KEY = "doodel:seen-help";   // set once the how-to-play popup has been closed
+  const MAX_HINTS = 2;                   // letter hints per day (they don't cost a guess)
 
   const puzzles = window.SKETCHLE_PUZZLES;
   const $ = (id) => document.getElementById(id);
@@ -55,7 +56,8 @@
   const n = puzzles.length;
   const puzzle = puzzles[(((dayNumber - 1) % n) + n) % n];
 
-  const game = save.games[dayNumber] || (save.games[dayNumber] = { guesses: [], status: "playing" });
+  const game = save.games[dayNumber] || (save.games[dayNumber] = { guesses: [], status: "playing", hints: [] });
+  if (!Array.isArray(game.hints)) game.hints = [];   // saves from before hints existed
 
   // ---------------------------------------------------------------- guessing
   const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -75,6 +77,7 @@
   const art = $("art"), layerA = $("layer-a"), layerB = $("layer-b"), artDesc = $("art-desc");
   const form = $("guess-form"), input = $("guess-input"), guessBtn = $("guess-btn");
   const msg = $("msg");
+  const hintBtn = $("hint-btn"), hintCount = $("hint-count");
 
   // ----------------------------------------------------------------- drawing
   const srcFor = (stage) => `puzzles/${puzzle.id}/${stage}.webp`;
@@ -127,6 +130,7 @@
     const box = $("blanks");
     box.innerHTML = "";
     // One non-breaking group per word, so a line can only wrap between words.
+    let idx = 0;                       // letter position across the whole answer (spaces excluded)
     puzzle.answer.split(/\s+/).filter(Boolean).forEach((w) => {
       const word = document.createElement("span");
       word.className = "word";
@@ -136,7 +140,11 @@
         if (finished()) {
           cell.textContent = ch;
           cell.classList.add(game.status === "won" ? "won" : "lost");
+        } else if (game.hints.includes(idx)) {
+          cell.textContent = ch;
+          cell.classList.add("hint");
         }
+        idx += 1;
         word.appendChild(cell);
       });
       box.appendChild(word);
@@ -166,6 +174,7 @@
   function renderResult() {
     const box = $("result");
     box.hidden = !finished();
+    $("support").hidden = game.status !== "won";   // ask for support only after a win
     if (!finished()) return;
     const count = game.guesses.length;
     if (game.status === "won") {
@@ -179,10 +188,46 @@
     }
   }
 
+  // ------------------------------------------------------------------ hints
+  const answerLetters = [...puzzle.answer].filter((c) => c !== " ");
+  const hiddenLetters = () => answerLetters.map((_, i) => i).filter((i) => !game.hints.includes(i));
+  // Never allow a hint that would reveal the last hidden letter.
+  const canHint = () => !finished() && game.hints.length < MAX_HINTS && hiddenLetters().length > 1;
+
+  // Small seeded random generator: the same day + hint number always picks the same letter,
+  // so everyone gets the same hints and a reload can't be used to re-roll them.
+  function seededRandom(seed) {
+    let t = (seed + 0x6d2b79f5) >>> 0;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  function giveHint() {
+    if (!canHint()) return;
+    const pool = hiddenLetters();
+    const r = seededRandom(dayNumber * 7919 + (game.hints.length + 1) * 104729);
+    game.hints.push(pool[Math.floor(r * pool.length)]);
+    persist();
+    renderBlanks();
+    renderHint();
+    say(game.hints.length >= MAX_HINTS ? "Letter revealed. That's your last hint!" : "Letter revealed!");
+  }
+
+  function renderHint() {
+    const left = Math.max(0, MAX_HINTS - game.hints.length);
+    hintCount.textContent = left;
+    hintBtn.disabled = !canHint();
+    hintBtn.setAttribute("aria-label", `Reveal a letter. ${left} hint${left === 1 ? "" : "s"} left.`);
+    hintBtn.title = finished() ? "" : left ? "Reveal one letter" : "No hints left";
+  }
+  hintBtn.addEventListener("click", giveHint);
+
   function renderAll(animate) {
     $("day-label").textContent = `Drawing #${dayNumber}${testMode ? " (test mode)" : ""}`;
     renderAttempts();
     renderBlanks();
+    renderHint();
     renderGuesses();
     renderResult();
     showStage(currentStage(), animate);
@@ -296,7 +341,8 @@
     const squares = game.guesses.map((g) => (g.ok ? "🟩" : "🟥")).join("");
     const score = game.status === "won" ? game.guesses.length : "X";
     const url = /^https?:/.test(location.protocol) ? `\n${location.origin}${location.pathname}` : "";
-    return `Doodel #${dayNumber} ${score}/${MAX_GUESSES}\n${squares}${url}`;
+    const bulbs = game.hints.length ? " " + "💡".repeat(game.hints.length) : "";
+    return `Doodel #${dayNumber} ${score}/${MAX_GUESSES}${bulbs}\n${squares}${url}`;
   }
 
   async function copy(text) {
