@@ -18,7 +18,7 @@ window.SKETCHLE_PUZZLES = [
   { id: "012", answer: "butterfly", aliases: ["butterfly"] },
   { id: "013", answer: "skull", aliases: ["SKULL"] },
   { id: "014", answer: "yacht", aliases: ["Yacht"] },
-  { id: "015", answer: "Eiffel Tower", aliases: ["Eiffel Tower"] },
+  { id: "015", answer: "eiffel tower", aliases: ["Eiffel Tower"] },
 ];
 
 // Day #1 of the game. Puzzle index = (days since this date) % number of puzzles.
